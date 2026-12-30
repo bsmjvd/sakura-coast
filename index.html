@@ -30,9 +30,10 @@
         transition: opacity 0.4s ease; opacity: 0.45;
       }
       body.v4-cine .vignette { opacity: 1; }
-      /* V4 steps panel: nine keyword switches for filming EP4 */
+      /* V5 steps panel: V4's nine keyword switches plus the two V5
+         switches (planar reflection, motion blur) for filming EP5 */
       .v4-panel {
-        position: fixed; left: 16px; z-index: 9; width: 248px;
+        position: fixed; left: 16px; z-index: 9; width: 256px;
         top: calc(max(env(safe-area-inset-top, 0px), 0px) + 148px);
         border-radius: 18px; padding: 12px;
         display: none;
@@ -52,10 +53,22 @@
         text-align: left;
       }
       .v4-panel .v4-row .n {
-        flex: none; width: 19px; height: 19px; border-radius: 50%;
+        flex: none; min-width: 19px; height: 19px; padding: 0 4px; border-radius: 999px;
         display: inline-flex; align-items: center; justify-content: center;
         background: rgba(253,246,236,0.14); font-size: 10.5px; font-weight: 700;
       }
+      .v4-panel .v5-label {
+        font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em;
+        text-transform: uppercase; color: rgba(253,246,236,0.55);
+        margin: 9px 2px 6px;
+      }
+      .v4-panel .v5-label:first-of-type { margin-top: 0; }
+      .v4-panel .v5-status {
+        display: none; font-size: 11px; line-height: 1.4; color: #ffd9a8;
+        background: rgba(255,180,90,0.12); border: 1px solid rgba(255,200,140,0.28);
+        border-radius: 10px; padding: 7px 9px; margin-top: 8px;
+      }
+      .v4-panel .v5-status.show { display: block; }
       .v4-panel .v4-row .kw { flex: 1; }
       .v4-panel .v4-row .sw {
         flex: none; width: 34px; height: 19px; border-radius: 999px;
@@ -99,7 +112,9 @@
         font-size: 11.5px; letter-spacing: 0.04em; color: rgba(253,246,236,0.85);
         padding: 8px 14px; border-radius: 999px; pointer-events: none; z-index: 5; white-space: nowrap;
       }
-      @media (max-width: 900px) { .hint { display: none; } .placard .sub { display: none; } }
+      @media (max-width: 900px) { .hint { display: none; } .placard .sub { display: none; }
+        .glass, .corner-tools button, .drive button {
+          backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); } }
 
       /* speedometer + minimap */
       .hud {
@@ -323,11 +338,11 @@
     <div class="placard glass" aria-hidden="true">
       <div class="kanji">桜海岸</div>
       <div>
-        <div class="name">Sakura Coast V4</div>
-        <div class="sub" id="backend-label">V4 · golden hour · one big island</div>
+        <div class="name">Sakura Coast V5</div>
+        <div class="sub" id="backend-label">V5 · golden hour · one big island</div>
       </div>
     </div>
-    <div class="hint glass" aria-hidden="true">WASD / arrows drive &nbsp;·&nbsp; Space brake &nbsp;·&nbsp; C camera &nbsp;·&nbsp; G auto-drive &nbsp;·&nbsp; V V4 steps &nbsp;·&nbsp; 1–9 toggle steps &nbsp;·&nbsp; M sound &nbsp;·&nbsp; drag to look</div>
+    <div class="hint glass" aria-hidden="true">WASD / arrows drive &nbsp;·&nbsp; Space brake &nbsp;·&nbsp; C camera &nbsp;·&nbsp; G auto-drive &nbsp;·&nbsp; V V5 steps &nbsp;·&nbsp; 1–9, 0, B toggle steps &nbsp;·&nbsp; M sound &nbsp;·&nbsp; drag to look</div>
 
     <div class="corner-tools">
       <button id="menu-btn" aria-expanded="false" aria-controls="scene-controls" aria-label="Open scene menu">
@@ -336,16 +351,20 @@
       <button id="sound-btn" aria-pressed="false" aria-label="Turn car sound on or off">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" stroke="none"/><path class="sound-waves" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>
         <span id="sound-label">Sound</span></button>
-      <button id="v4-btn" aria-expanded="false" aria-controls="v4-panel" aria-label="Open V4 steps panel">
+      <button id="v4-btn" aria-expanded="false" aria-controls="v4-panel" aria-label="Open V5 steps panel">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
-        V4 steps</button>
+        V5 steps</button>
     </div>
 
-    <div class="v4-panel glass" id="v4-panel" role="group" aria-label="V4 upgrade steps">
+    <div class="v4-panel glass" id="v4-panel" role="group" aria-label="V5 and V4 upgrade steps">
       <div class="v4-head">
-        <span class="v4-title">V4 steps</span>
-        <span class="v4-count" id="v4-count">9 / 9 on</span>
+        <span class="v4-title">Sakura V5</span>
+        <span class="v4-count" id="v4-count">11 / 11 on</span>
       </div>
+      <div class="v5-label">V5 · new</div>
+      <button class="v4-row" data-v5-step="reflection" aria-pressed="true"><span class="n">10</span><span class="kw">Planar reflection</span><span class="sw"></span></button>
+      <button class="v4-row" data-v5-step="motionBlur" aria-pressed="true"><span class="n">11</span><span class="kw">Motion blur</span><span class="sw"></span></button>
+      <div class="v5-label">V4 steps</div>
       <button class="v4-row" data-v4-step="trees" aria-pressed="true"><span class="n">1</span><span class="kw">Branching sakura</span><span class="sw"></span></button>
       <button class="v4-row" data-v4-step="grammar" aria-pressed="true"><span class="n">2</span><span class="kw">Shape grammar</span><span class="sw"></span></button>
       <button class="v4-row" data-v4-step="pbr" aria-pressed="true"><span class="n">3</span><span class="kw">PBR + instancing</span><span class="sw"></span></button>
@@ -355,9 +374,10 @@
       <button class="v4-row" data-v4-step="koi" aria-pressed="true"><span class="n">7</span><span class="kw">Caustics + koi</span><span class="sw"></span></button>
       <button class="v4-row" data-v4-step="volumetric" aria-pressed="true"><span class="n">8</span><span class="kw">Light shafts + mist</span><span class="sw"></span></button>
       <button class="v4-row" data-v4-step="cinematic" aria-pressed="true"><span class="n">9</span><span class="kw">Cinematic finish</span><span class="sw"></span></button>
+      <div class="v5-status" id="v5-status" role="status"></div>
       <div class="v4-foot">
         <button id="v4-all-off">All off</button>
-        <button id="v4-all-on">All 9 on</button>
+        <button id="v4-all-on">All 11 on</button>
       </div>
     </div>
 
@@ -533,6 +553,13 @@
       /* ---------------- renderer: WebGPU with WebGL2 fallback ---------------- */
       var container = document.getElementById('scene');
       var isSmall = Math.min(window.innerWidth, window.innerHeight) < 700;
+      // diagnostics for device testing, off by default so capture stays clean:
+      // ?fps=1 shows FPS/tier/backend, ?quality=0..3 locks the auto-quality tier
+      var urlParams = new URLSearchParams(window.location.search);
+      var showFps = urlParams.get('fps') === '1';
+      var qualityOverride = urlParams.get('quality');
+      qualityOverride = qualityOverride === null ? null
+        : clamp(parseInt(qualityOverride, 10) || 0, 0, 3);
       function makeRenderer(forceWebGL, antialias) {
         return new THREE.WebGPURenderer({
           antialias: antialias !== false, powerPreference: 'high-performance',
@@ -623,13 +650,23 @@
         } catch (glErr) { /* keep defaults */ }
       }
       var backendLabel = document.getElementById('backend-label');
-      if (backendLabel) backendLabel.textContent = 'V4 · golden hour · ' + (usingWebGPU ? 'WebGPU' : 'WebGL2 fallback');
+      if (backendLabel) backendLabel.textContent = 'V5 · golden hour · ' + (usingWebGPU ? 'WebGPU' : 'WebGL2');
+      var fpsBox = null;
+      if (showFps) {
+        fpsBox = document.createElement('div');
+        fpsBox.id = 'fps-overlay';
+        fpsBox.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 56px);' +
+          'left:10px;z-index:9999;background:rgba(0,0,0,0.55);color:#fff;' +
+          'font:600 13px/1.4 monospace;padding:6px 9px;border-radius:8px;pointer-events:none';
+        fpsBox.textContent = 'FPS …';
+        document.body.appendChild(fpsBox);
+      }
       // small screens get a hard cap either way: pixel ratio drives
       // the bloom/MSAA buffers on WebGPU and fill rate on WebGL2,
       // which is what pushes phone GPUs into device loss
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,
         usingWebGPU ? (webgpuUnknown ? 1.15 : (isSmall ? 1.2 : 1.6))
-                    : (softwareGL ? 0.8 : (isSmall ? 1.15 : 1.25))));
+                    : (softwareGL ? 0.55 : (isSmall ? 1.0 : 1.25))));
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.shadowMap.enabled = !softwareGL;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap; // V4 step 5
@@ -640,7 +677,7 @@
       if ('outputColorSpace' in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace;
       container.appendChild(renderer.domElement);
       // quality scale for scatter counts
-      var Q = softwareGL ? 0.4 : (isSmall ? 0.72 : 1);
+      var Q = softwareGL ? 0.28 : (isSmall ? 0.55 : 1);
 
       /* ---------------- V4: nine keyword upgrades ----------------
          Each step registers the objects/materials it owns here so the
@@ -656,7 +693,11 @@
         oldCanopy: null, shafts: null, mist: null,
         koiGroup: null, caustics: null, pondWater: null,
         pbrMats: [], glowMats: [], uniforms: {},
-        quality: 0, // auto-degrade tier, raised if frame times sag
+        // auto-degrade tier, raised if frame times sag; iPhones start
+        // at tier 1 (reflection/blur reduced but visible) instead of
+        // juddering at tier 0 while the safeguard catches up
+        quality: qualityOverride !== null ? qualityOverride
+          : ((isIOS && isSmall) ? 1 : 0),
         petalFull: 0, petalBase: 0
       };
       function v4RegisterPBR(mat) {
@@ -805,6 +846,75 @@
       var rainU = TSL.uniform(0);
       var v4WaterU = TSL.uniform(1); // V4 step 6: clear/refractive-ish water
       v4.uniforms.water = v4WaterU;
+
+      /* ---------------- V5: planar reflection + motion blur ----------------
+         The last two of Aden's 12 graphics terms that V4 was weak on.
+         Planar reflection: TSL reflector() renders the scene mirrored
+         across the sea plane (y=0) into a reduced-resolution target;
+         the sea samples it projectively (true planar reflection of
+         torii, lighthouse, bridges, sky, the car), and rain puddles +
+         the koi pond sample the same mirrored render (their own
+         planes differ, so theirs is a close approximation). Ripple
+         distortion on the sample UV keeps it watery, not a mirror.
+         bounces:false is essential — with bounces on, the water and
+         puddles feed back into their own reflection and it collapses.
+         Motion blur lives in the post chain further down: a subtle
+         camera-based radial gather, speed-scaled, centred on the car
+         so the hero stays sharp while the edges streak.
+         Both effects have panel toggles (steps 10/11) and ride the
+         V4 auto-quality tiers: reduced first, then paused, so an
+         iPhone on WebGL2 stays smooth instead of juddering. */
+      var v5 = {
+        reflection: true,
+        motionBlur: !reducedMotion,
+        reflEffective: true,   // user toggle AND auto-quality allow it
+        mbEffective: !reducedMotion,
+        reflBaseScale: usingWebGPU ? (isSmall ? 0.4 : 0.5)
+                       : (softwareGL ? 0.22 : (isSmall ? 0.3 : 0.45)),
+        surfaces: [],          // { mat, plain, refl } node variants
+        uniforms: {}
+      };
+      var reflectionNode = TSL.reflector({
+        resolutionScale: v5.reflBaseScale, bounces: false
+      });
+      reflectionNode.target.rotateX(-Math.PI / 2); // plane = sea level
+      scene.add(reflectionNode.target);
+      v5.reflBase = reflectionNode._reflectorBaseNode;
+      (function buildReflectionDistortion() {
+        var wp = TSL.positionWorld;
+        var viewDir = TSL.normalize(TSL.cameraPosition.sub(wp));
+        var fres = TSL.pow(TSL.float(1).sub(TSL.max(viewDir.y, 0.0)), 2.0);
+        // ripple wobble: stronger looking down into the water and in
+        // rain, calmer at grazing angles so the horizon stays stable
+        var amp = TSL.float(0.0038)
+          .mul(TSL.float(1).sub(fres.mul(0.65)))
+          .mul(TSL.float(1).add(rainU.mul(0.9)));
+        var ripple = TSL.vec2(
+          TSL.sin(wp.z.mul(1.35).add(TSL.time.mul(1.5)))
+            .add(TSL.sin(wp.x.mul(0.62).sub(TSL.time.mul(0.9))).mul(0.6)),
+          TSL.cos(wp.x.mul(1.18).sub(TSL.time.mul(1.25)))
+            .add(TSL.cos(wp.z.mul(0.55).add(TSL.time.mul(0.8))).mul(0.6))
+        ).mul(amp);
+        reflectionNode.uvNode = TSL.screenUV.add(ripple);
+      })();
+      // A surface registers both node variants; applyV5 swaps them so
+      // switching reflection off truly stops the mirrored render
+      // (a uniform at 0 would still pay for the extra scene pass).
+      function v5RegisterSurface(mat, plain, refl) {
+        var rec = { mat: mat, plain: plain, refl: refl };
+        v5.surfaces.push(rec);
+        v5ApplySurface(rec, v5.reflEffective);
+        return mat;
+      }
+      function v5ApplySurface(rec, withRefl) {
+        var v = withRefl ? rec.refl : rec.plain;
+        rec.mat.colorNode = v.colorNode || null;
+        if ('emissiveNode' in rec.mat) rec.mat.emissiveNode = v.emissiveNode || null;
+        rec.mat.needsUpdate = true;
+      }
+      function v5SetSurfaces(withRefl) {
+        v5.surfaces.forEach(function (rec) { v5ApplySurface(rec, withRefl); });
+      }
       var skyMat = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, depthWrite: false, fog: false });
       (function buildSkyNode() {
         var dir = TSL.positionLocal.normalize();
@@ -901,6 +1011,15 @@
           .add(TSL.sin(TSL.atan(wp.z, wp.x).mul(22.0)).mul(1.7))).mul(0.5).add(0.5);
         col = TSL.mix(col, TSL.vec3(0.92, 0.96, 0.97),
           foamBand.mul(foamPulse).mul(0.12).mul(TSL.float(1).sub(rainU.mul(0.5))));
+        // V5 step 10: how much of the mirrored scene the sea shows —
+        // fresnel-driven (mirror at grazing angles, clear looking
+        // down), dimmed when V4 clear-water is off or rain roughens it
+        var viewDirW = TSL.normalize(TSL.cameraPosition.sub(wp));
+        var fresW = TSL.pow(TSL.float(1).sub(TSL.max(viewDirW.y, 0.0)), 2.0);
+        var reflK = TSL.clamp(TSL.float(0.12).add(fresW.mul(0.80)), 0.0, 0.92)
+          .mul(TSL.float(0.30).add(v4WaterU.mul(0.70)))
+          .mul(TSL.float(1).sub(rainU.mul(0.30)));
+        var reflCol = reflectionNode.rgb.mul(TSL.vec3(0.94, 0.97, 1.0));
         if (usingWebGPU) {
           waterMat.normalNode = TSL.normalMap(nA.add(nB).mul(0.5),
             TSL.vec2(TSL.float(0.28).add(v4WaterU.mul(0.3))));
@@ -909,21 +1028,27 @@
           col = col.add(TSL.vec3(1.0, 0.66, 0.38)
             .mul(glint.mul(0.5).mul(v4WaterU)
               .mul(TSL.float(1).sub(rainU.mul(0.85)))));
-          waterMat.colorNode = col;
           waterMat.roughnessNode = TSL.float(0.10).sub(v4WaterU.mul(0.05))
             .add(rainU.mul(0.10));
+          // reflection as emissive so it keeps its true brightness
+          // instead of being re-lit as diffuse; diffuse fades by the
+          // same factor so the two never double up
+          v5RegisterSurface(waterMat,
+            { colorNode: col },
+            { colorNode: col.mul(TSL.float(1).sub(reflK)),
+              emissiveNode: reflCol.mul(reflK) });
         } else {
           var nrm = TSL.normalize(TSL.vec3(
             nA.x.add(nB.x).sub(1.0).mul(0.55), 1.0, nA.y.add(nB.y).sub(1.0).mul(0.55)));
-          var viewDir = TSL.normalize(TSL.cameraPosition.sub(wp));
-          var fresnel = TSL.pow(TSL.float(1).sub(TSL.max(viewDir.y, 0.0)), 2.0);
           var skyTint = TSL.mix(TSL.vec3(0.56, 0.43, 0.34), TSL.vec3(0.42, 0.50, 0.58), rainU);
-          col = TSL.mix(col, skyTint, fresnel.mul(0.46));
+          col = TSL.mix(col, skyTint, fresW.mul(0.46));
           var spec = TSL.pow(TSL.max(TSL.dot(
-            TSL.reflect(TSL.uniform(SUN_DIR).negate(), nrm), viewDir), 0.0), 90.0);
+            TSL.reflect(TSL.uniform(SUN_DIR).negate(), nrm), viewDirW), 0.0), 90.0);
           col = col.add(TSL.vec3(1.0, 0.62, 0.34)
             .mul(spec.mul(0.95).mul(TSL.float(1).sub(rainU.mul(0.85)))));
-          waterMat.colorNode = col;
+          v5RegisterSurface(waterMat,
+            { colorNode: col },
+            { colorNode: TSL.mix(col, reflCol, reflK) });
         }
       })();
       var water = new THREE.Mesh(new THREE.CircleGeometry(1520, 72), waterMat);
@@ -1341,10 +1466,17 @@
       scene.add(ribbon(0.34, 0.1, kerbMat, 400, 4.18));
       scene.add(ribbon(0.34, 0.1, kerbMat, 400, -4.18));
 
-      var puddleMat = new THREE.MeshStandardNodeMaterial({
-        color: 0xa9c4d4, roughness: 0.03, metalness: 0,
-        transparent: true, opacity: 0.02, envMapIntensity: 2.0, depthWrite: false
+      // V5: puddles sample the sea's mirrored render too (approximate
+      // plane, but sky/trees/car above the road read correctly).
+      // Basic node material so the reflection keeps true brightness
+      // on both backends; plain variant is the old pale sky tint.
+      var puddleMat = new THREE.MeshBasicNodeMaterial({
+        transparent: true, opacity: 0.02, depthWrite: false
       });
+      v5RegisterSurface(puddleMat,
+        { colorNode: TSL.vec3(0.40, 0.55, 0.66) },
+        { colorNode: TSL.mix(TSL.vec3(0.16, 0.24, 0.31),
+            reflectionNode.rgb.mul(0.96), 0.86) });
       (function puddles() {
         var geo = new THREE.CircleGeometry(1, 20);
         geo.rotateX(-Math.PI / 2);
@@ -2592,12 +2724,18 @@
         pond.add(koiGroup);
         v4.koiGroup = koiGroup;
         v4.koiFish = koiFish;
-        // pond surface: clear enough to see koi + caustics (step 6)
-        var pondWater = new THREE.Mesh(new THREE.CircleGeometry(5.6, 30),
-          new THREE.MeshStandardNodeMaterial({
-            color: 0x4d8a8f, transparent: true, opacity: 0.42,
-            roughness: 0.05, metalness: 0, envMapIntensity: 1.6, depthWrite: false
-          }));
+        // pond surface: clear enough to see koi + caustics (step 6);
+        // V5 adds a soft share of the mirrored scene on top (step 10)
+        var pondMat = new THREE.MeshStandardNodeMaterial({
+          transparent: true, opacity: 0.42,
+          roughness: 0.05, metalness: 0, envMapIntensity: 1.6, depthWrite: false
+        });
+        var pondCol = TSL.vec3(0.074, 0.254, 0.275); // 0x4d8a8f in linear
+        v5RegisterSurface(pondMat,
+          { colorNode: pondCol },
+          { colorNode: TSL.mix(pondCol, reflectionNode.rgb, 0.42),
+            emissiveNode: reflectionNode.rgb.mul(0.16) });
+        var pondWater = new THREE.Mesh(new THREE.CircleGeometry(5.6, 30), pondMat);
         pondWater.geometry.rotateX(-Math.PI / 2);
         pondWater.position.y = 0.52;
         pondWater.scale.set(1.25, 1, 1);
@@ -3703,14 +3841,18 @@
       petalsBtn.addEventListener('click', function () { setPetals(!state.petals); });
       rainBtn.addEventListener('click', function () { setRain(!state.rain); });
 
-      /* ---------------- V4 steps panel ----------------
-         Nine keyword switches, all on by default. Toggling applies
-         live so EP4 can film each step switching on. */
+      /* ---------------- V5 steps panel ----------------
+         V4's nine keyword switches plus V5's two (10 planar
+         reflection, 11 motion blur), all on by default. Toggling
+         applies live so EP5 can film each step switching on. */
       var v4Panel = document.getElementById('v4-panel');
       var v4Btn = document.getElementById('v4-btn');
       var v4Count = document.getElementById('v4-count');
+      var v5Status = document.getElementById('v5-status');
       var v4Rows = Array.prototype.slice.call(
         v4Panel.querySelectorAll('[data-v4-step]'));
+      var v5Rows = Array.prototype.slice.call(
+        v4Panel.querySelectorAll('[data-v5-step]'));
       function applyV4() {
         var s = v4.steps;
         // 1 branching sakura vs old blob canopy
@@ -3777,6 +3919,7 @@
         }
         renderer.toneMappingExposure = s.cinematic ? 1.14 : 1.04;
         document.body.classList.toggle('v4-cine', s.cinematic);
+        applyV5();
         // panel sync
         var onCount = 0;
         v4Rows.forEach(function (row) {
@@ -3784,11 +3927,55 @@
           row.setAttribute('aria-pressed', on ? 'true' : 'false');
           if (on) onCount++;
         });
-        v4Count.textContent = onCount + ' / 9 on';
+        v5Rows.forEach(function (row) {
+          var on = !!v5[row.getAttribute('data-v5-step')];
+          row.setAttribute('aria-pressed', on ? 'true' : 'false');
+          if (on) onCount++;
+        });
+        v4Count.textContent = onCount + ' / 11 on';
+      }
+      /* V5 effective state = user toggle AND auto-quality headroom.
+         Tiers (raised by the fps safeguard in the main loop):
+         1 = reflection resolution + blur strength reduced,
+         2 = motion blur paused, reflection at minimum resolution,
+         3 = reflection paused too (mirrored render fully stops). */
+      function applyV5() {
+        var q = v4.quality;
+        // software renderer (headless/no GPU): both V5 effects stay
+        // off there, same spirit as shadows being off — a mirrored
+        // scene render plus post pipeline costs seconds per frame
+        var reflEff = v5.reflection && q < 3 && !softwareGL;
+        var mbEff = v5.motionBlur && q < 2 && !softwareGL;
+        if (applyV5._refl !== reflEff) {
+          applyV5._refl = reflEff;
+          v5SetSurfaces(reflEff);
+          // planar reflection replaces most of the env-map sheen
+          if (usingWebGPU) waterMat.envMapIntensity = reflEff ? 0.55 : 1.3;
+        }
+        v5.reflEffective = reflEff;
+        v5.mbEffective = mbEff;
+        if (v5.reflBase) {
+          v5.reflBase.resolutionScale = v5.reflBaseScale *
+            (q >= 2 ? 0.45 : q >= 1 ? 0.72 : 1);
+        }
+        var note = '';
+        if ((v5.reflection || v5.motionBlur) && q >= 3) {
+          note = 'Auto-quality paused the V5 effects to keep driving smooth.';
+        } else if (v5.motionBlur && q >= 2) {
+          note = 'Auto-quality paused motion blur and reduced reflection to keep driving smooth.';
+        } else if ((v5.reflection || v5.motionBlur) && q >= 1) {
+          note = 'Auto-quality reduced reflection and blur to keep driving smooth.';
+        }
+        v5Status.textContent = note;
+        v5Status.classList.toggle('show', !!note);
       }
       function setV4Step(key, on) {
         v4.steps[key] = on;
         applyV4();
+      }
+      function setV5Step(key, on) {
+        v5[key] = on;
+        applyV4(); // resyncs panel count + V5 effective state
       }
       v4Rows.forEach(function (row) {
         row.addEventListener('click', function () {
@@ -3796,19 +3983,27 @@
           setV4Step(key, !v4.steps[key]);
         });
       });
+      v5Rows.forEach(function (row) {
+        row.addEventListener('click', function () {
+          var key = row.getAttribute('data-v5-step');
+          setV5Step(key, !v5[key]);
+        });
+      });
       document.getElementById('v4-all-on').addEventListener('click', function () {
         Object.keys(v4.steps).forEach(function (k) { v4.steps[k] = true; });
+        v5.reflection = true; v5.motionBlur = true;
         applyV4();
       });
       document.getElementById('v4-all-off').addEventListener('click', function () {
         Object.keys(v4.steps).forEach(function (k) { v4.steps[k] = false; });
+        v5.reflection = false; v5.motionBlur = false;
         applyV4();
       });
       function setV4Panel(open) {
         v4Panel.classList.toggle('open', open);
         v4Btn.setAttribute('aria-expanded', open ? 'true' : 'false');
         v4Btn.setAttribute('aria-label',
-          open ? 'Close V4 steps panel' : 'Open V4 steps panel');
+          open ? 'Close V5 steps panel' : 'Open V5 steps panel');
       }
       v4Btn.addEventListener('click', function () {
         setV4Panel(!v4Panel.classList.contains('open'));
@@ -4168,6 +4363,8 @@
         else if (k === 'r') setRain(!state.rain);
         else if (k === 'p') setPetals(!state.petals);
         else if (k === 'v') setV4Panel(!v4Panel.classList.contains('open'));
+        else if (k === '0') setV5Step('reflection', !v5.reflection);
+        else if (k === 'b') setV5Step('motionBlur', !v5.motionBlur);
         else if (k >= '1' && k <= '9') {
           var stepKeys = ['trees', 'grammar', 'pbr', 'lantern', 'shadow',
             'water', 'koi', 'volumetric', 'cinematic'];
@@ -4355,7 +4552,9 @@
         if (roadMat.clearcoatRoughness !== undefined) {
           roadMat.clearcoatRoughness = lerp(0.24, 0.06, r);
         }
-        puddleMat.opacity = lerp(0.02, 0.38, r); // dry road: puddles all but vanish
+        // dry road: puddles all but vanish; in rain they mirror the
+        // sky/trees (V5 reflection) so they can afford to be stronger
+        puddleMat.opacity = lerp(0.02, v5.reflEffective ? 0.55 : 0.38, r);
         car.userData.beam.intensity = r * 110 + 6;
         carBody.children.forEach(function (c) {
           if (c.name === 'streak') c.material.opacity = c.userData.baseOpacity * (1 + r * 1.15);
@@ -4459,13 +4658,39 @@
         mmCtx.fillText('N', W - 24, 24);
       }
 
-      /* ---------------- post-processing (WebGPU tier) ----------------
-         V4 step 9 cinematic finish, following the threejs_cinematic
-         skill grade: warm highlights, cool shadows, a breath of black
-         lift, S-curve, +colour, bloom halation and film grain. All
-         amounts are uniforms so step 9 toggles live; on the WebGL2
-         fallback the step still applies exposure + CSS vignette +
-         longer lens. */
+      /* ---------------- post-processing ----------------
+         WebGPU tier: V4 step 9 cinematic finish (threejs_cinematic
+         grade: warm highlights, cool shadows, black lift, S-curve,
+         +colour, bloom halation, film grain) with V5 step 11 motion
+         blur gathered from the scene texture before the grade, so
+         streaks grade with the frame. Bloom stays centre-sampled —
+         it is already soft, streaking it adds nothing.
+         WebGL2 tier (iPhones): a lean pipeline carrying only the
+         motion blur; it runs only while blur is effective, otherwise
+         the V4 direct render path is used untouched. Step 9 there
+         still applies exposure + CSS vignette + longer lens. */
+      var mbU = TSL.uniform(0); // blur strength, speed-scaled per frame
+      var mbCenter = TSL.uniform(new THREE.Vector2(0.5, 0.42));
+      var mbPan = TSL.uniform(new THREE.Vector2(0, 0));
+      v5.uniforms.mb = mbU;
+      // camera-based radial gather: samples trail toward the car, so
+      // the centre stays sharp and the frame edges streak with speed
+      function motionBlurGather(sceneColor) {
+        var uv = TSL.screenUV;
+        var dir = uv.sub(mbCenter);
+        var dist = TSL.length(dir.mul(TSL.vec2(1.0, 0.75)));
+        var amt = mbU.mul(TSL.smoothstep(0.05, 0.60, dist)).mul(0.054);
+        var offset = dir.mul(amt).add(mbPan.mul(mbU));
+        var acc = sceneColor.rgb.mul(0.18);
+        var weights = isSmall ? [0.20, 0.18, 0.16, 0.14, 0.14]
+          : [0.15, 0.14, 0.13, 0.12, 0.11, 0.09, 0.08];
+        for (var t = 0; t < weights.length; t++) {
+          var f = (t + 1) / weights.length;
+          acc = acc.add(TSL.texture(sceneColor, uv.sub(offset.mul(f)))
+            .rgb.mul(weights[t]));
+        }
+        return acc;
+      }
       var renderPipeline = null;
       if (usingWebGPU) {
         renderPipeline = new THREE.RenderPipeline(renderer);
@@ -4479,10 +4704,10 @@
         v4.uniforms.bloom = v4BloomU;
         v4.uniforms.grade = v4GradeU;
         v4.uniforms.grain = v4GrainU;
-        var rgb = webgpuUnknown
-          ? sceneColor.rgb
-          : sceneColor.add(
-              TSL.bloom(sceneColor, 0.42, 0.55, 0.8).mul(v4BloomU)).rgb;
+        var rgb = motionBlurGather(sceneColor);
+        if (!webgpuUnknown) {
+          rgb = rgb.add(TSL.bloom(sceneColor, 0.42, 0.55, 0.8).mul(v4BloomU).rgb);
+        }
         var lum = TSL.luminance(rgb);
         var graded = rgb;
         graded = graded.mul(TSL.mix(
@@ -4501,12 +4726,49 @@
           rgb = rgb.add(grain.sub(0.5).mul(v4GrainU));
         }
         renderPipeline.outputNode = TSL.vec4(rgb, 1.0);
+      } else {
+        renderPipeline = new THREE.RenderPipeline(renderer);
+        var scenePassGL = TSL.pass(scene, camera, {
+          samples: softwareGL ? 0 : (isSmall ? 2 : 4)
+        });
+        var sceneColorGL = scenePassGL.getTextureNode('output');
+        renderPipeline.outputNode =
+          TSL.vec4(motionBlurGather(sceneColorGL), 1.0);
+      }
+      // per-frame blur drive: strength from road speed (zero parked,
+      // subtle at cruise, strong flat-out), centre projected from the
+      // car, pan from camera yaw rate so turns smear sideways a touch
+      var mbStrength = 0, prevCamHeading = camHeading, yawRateSmooth = 0;
+      var _mbV = new THREE.Vector3();
+      function updateMotionBlur(dt) {
+        var kmh = Math.abs(drive.speed) * 3.6;
+        var modeF = state.mode === 'driver' ? 1.15
+          : state.mode === 'aerial' ? 0.35
+          : state.mode === 'roadside' ? 0.25 : 1;
+        var target = v5.mbEffective
+          ? clamp((kmh - 14) / 68, 0, 1) * 0.92 * modeF *
+            (v4.quality >= 1 ? 0.65 : 1)
+          : 0;
+        mbStrength = lerp(mbStrength, target, 1 - Math.exp(-dt * 3.5));
+        mbU.value = mbStrength;
+        camera.updateMatrixWorld();
+        _mbV.copy(renderPos); _mbV.y += 1.1;
+        _mbV.project(camera);
+        mbCenter.value.set(
+          clamp(_mbV.x * 0.5 + 0.5, 0.18, 0.82),
+          clamp(_mbV.y * 0.5 + 0.5, 0.18, 0.82));
+        var yawRate = dt > 0 ? wrapAngle(camHeading - prevCamHeading) / dt : 0;
+        prevCamHeading = camHeading;
+        yawRateSmooth = lerp(yawRateSmooth, clamp(yawRate, -1.6, 1.6),
+          1 - Math.exp(-dt * 5));
+        mbPan.value.set(clamp(yawRateSmooth * 0.013, -0.022, 0.022), 0);
       }
       applyV4(); // sync every step's initial on-state
 
       /* ---------------- main loop ---------------- */
       var lastNow = performance.now();
       var elapsed = 0, firstFrame = true, frameCount = 0, dtSmooth = 1 / 60;
+      var fpsFrames = 0, fpsWindowStart = performance.now();
       updateNearest();
       syncCarMesh(0.016, 0);
       (function openingFrame() {
@@ -4521,6 +4783,19 @@
       })();
       setAuto(true);
       drawMinimap();
+      // pre-warm under the loading screen: compile both reflection
+      // variants and both render paths now, so filming a V5 toggle
+      // later never hitches on shader compilation (skipped on the
+      // software renderer, where each frame costs seconds)
+      try {
+        if (!softwareGL) {
+        v5SetSurfaces(false);
+        renderer.render(scene, camera);
+        v5SetSurfaces(v5.reflEffective);
+        if (renderPipeline) renderPipeline.render();
+        if (!usingWebGPU) renderer.render(scene, camera);
+        }
+      } catch (warmErr) { /* first animate frame will surface real errors */ }
 
       var PHYS_STEP = 1 / 60, physAcc = 0;
       function animate() {
@@ -4556,6 +4831,7 @@
           syncCarMesh(dtSmooth, elapsed);
           updateTraffic(dtSmooth);
           updateCamera(dtSmooth, elapsed);
+          updateMotionBlur(dtSmooth);
           updateWeather(dtSmooth, elapsed);
           updateBirds(elapsed);
           // V4 life: koi circling, mist drifting, shafts breathing
@@ -4581,15 +4857,38 @@
               (0.85 + Math.sin(elapsed * 0.4) * 0.15) *
               (1 - state.rainAmount * 0.85);
           }
-          // iPhone fps safeguard: if frame times sag for ~3 s, step
-          // quality down (pixel ratio, then petals/shafts, then
-          // volumetrics/bloom) instead of letting driving judder
-          if (frameCount > 240 && frameCount % 90 === 0 && v4.quality < 3) {
-            if (dtSmooth > 0.026) {
-              v4.quality++;
-              var pr = renderer.getPixelRatio();
-              renderer.setPixelRatio(Math.max(0.8, pr * 0.85));
+          // iPhone fps safeguard: check early and often (frame 60,
+          // then every 30) and step quality down (pixel ratio, V5
+          // reflection/blur reduced then paused, petals/shafts,
+          // volumetrics/bloom) instead of letting driving judder.
+          // Badly sagging frame times jump straight to tier 2, which
+          // pauses the motion-blur post pipeline — the big fill win.
+          // One-way only, so it cannot oscillate. A ?quality=
+          // override locks the tier for device testing.
+          if (qualityOverride === null && frameCount > 60 &&
+              frameCount % 30 === 0 && v4.quality < 3) {
+            if (dtSmooth > 0.045 && v4.quality < 2) {
+              v4.quality = 2;
+              renderer.setPixelRatio(Math.max(0.75,
+                renderer.getPixelRatio() * 0.85));
               applyV4();
+            } else if (dtSmooth > 0.025) {
+              v4.quality++;
+              renderer.setPixelRatio(Math.max(0.75,
+                renderer.getPixelRatio() * 0.85));
+              applyV4();
+            }
+          }
+          if (fpsBox) {
+            fpsFrames++;
+            if (nowMs - fpsWindowStart >= 500) {
+              fpsBox.textContent =
+                Math.round(fpsFrames * 1000 / (nowMs - fpsWindowStart)) +
+                ' FPS · tier ' + v4.quality + ' · ' +
+                (usingWebGPU ? 'WebGPU' : 'WebGL2') + ' · dpr ' +
+                renderer.getPixelRatio().toFixed(2);
+              fpsFrames = 0;
+              fpsWindowStart = nowMs;
             }
           }
           if (frameCount % 2 === 0) updateAudio();
@@ -4605,9 +4904,17 @@
           // while graphics recovery reloads into WebGL2, keep the
           // last good frame and the HUD/controls alive — rendering
           // into a lost device is what threw every frame before
-          if (!graphicsRecovering) {
-            if (renderPipeline) renderPipeline.render();
-            else renderer.render(scene, camera);
+          // software renderer: draw every third frame so the CPU
+          // rasteriser does not starve the page (input/HUD stay live)
+          if (!graphicsRecovering &&
+              (!softwareGL || firstFrame || frameCount % 3 === 0)) {
+            // WebGPU always pipelines (bloom/grade); WebGL2 pipelines
+            // only while motion blur is effective, else V4 direct path
+            if (renderPipeline && (usingWebGPU || v5.mbEffective)) {
+              renderPipeline.render();
+            } else {
+              renderer.render(scene, camera);
+            }
           }
           if (firstFrame) {
             firstFrame = false;

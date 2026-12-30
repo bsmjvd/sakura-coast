@@ -434,7 +434,7 @@
       <div class="sound-hint">No engine sound? Turn the iPhone silent switch off and tap Sound.</div>
     </div>
 
-    <div id="loading"><div class="big">桜海岸</div><div class="small">growing the island…</div></div>
+    <div id="loading"><div class="big">桜海岸</div><div class="small" id="loading-small">growing the island…</div></div>
     <button id="error" type="button" aria-live="polite"></button>
 
     <script src="assets/three.webgpu.min.js"></script>
@@ -663,10 +663,19 @@
       }
       // small screens get a hard cap either way: pixel ratio drives
       // the bloom/MSAA buffers on WebGPU and fill rate on WebGL2,
-      // which is what pushes phone GPUs into device loss
+      // which is what pushes phone GPUs into device loss. iPhones
+      // start at 0.9 in the default smooth profile (tier 2, see v4
+      // below): on Aden's iPhone 13 that profile held 50-60 FPS,
+      // but only after a laggy tier 1 start and a mid-drive freeze
+      // while the safeguard stepped down. ?quality=0/1 keeps the
+      // 1.0 beauty profile with motion blur.
+      var iosSmooth = isIOS && isSmall && !usingWebGPU && !softwareGL;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,
         usingWebGPU ? (webgpuUnknown ? 1.15 : (isSmall ? 1.2 : 1.6))
-                    : (softwareGL ? 0.55 : (isSmall ? 1.0 : 1.25))));
+                    : (softwareGL ? 0.55 : (isSmall
+                        ? ((iosSmooth && (qualityOverride === null ||
+                            qualityOverride >= 2)) ? 0.9 : 1.0)
+                        : 1.25))));
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.shadowMap.enabled = !softwareGL;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap; // V4 step 5
@@ -694,10 +703,14 @@
         koiGroup: null, caustics: null, pondWater: null,
         pbrMats: [], glowMats: [], uniforms: {},
         // auto-degrade tier, raised if frame times sag; iPhones start
-        // at tier 1 (reflection/blur reduced but visible) instead of
-        // juddering at tier 0 while the safeguard catches up
+        // directly at tier 2 (motion-blur pipeline paused, reflection
+        // on at reduced scale) — the profile that held 50-60 FPS on
+        // Aden's iPhone 13 — instead of starting at tier 1 and
+        // freezing mid-drive while the safeguard steps down through
+        // material-swap shader recompiles. ?quality=1 opts back into
+        // the blur beauty profile.
         quality: qualityOverride !== null ? qualityOverride
-          : ((isIOS && isSmall) ? 1 : 0),
+          : ((isIOS && isSmall) ? 2 : 0),
         petalFull: 0, petalBase: 0
       };
       function v4RegisterPBR(mat) {
@@ -3955,8 +3968,13 @@
         v5.reflEffective = reflEff;
         v5.mbEffective = mbEff;
         if (v5.reflBase) {
+          // iPhone smooth profile lives at tier 2, so its reflection
+          // scale is compensated (0.3 x 0.75 = 0.225 effective, not
+          // 0.135): the mirrored pass is mostly vertex/draw cost, the
+          // ripple hides the softness, and EP5 needs the reflection
+          // clearly visible. Other profiles keep the old ladder.
           v5.reflBase.resolutionScale = v5.reflBaseScale *
-            (q >= 2 ? 0.45 : q >= 1 ? 0.72 : 1);
+            (q >= 2 ? (iosSmooth ? 0.75 : 0.45) : q >= 1 ? 0.72 : 1);
         }
         var note = '';
         if ((v5.reflection || v5.motionBlur) && q >= 3) {
@@ -4786,14 +4804,33 @@
       // pre-warm under the loading screen: compile both reflection
       // variants and both render paths now, so filming a V5 toggle
       // later never hitches on shader compilation (skipped on the
-      // software renderer, where each frame costs seconds)
+      // software renderer, where each frame costs seconds).
+      // iPhones compile only the path they actually start on
+      // (direct render, reflection surfaces on, blur pipeline
+      // paused at tier 2): the extra variant renders were pure
+      // load-time cost for paths he may never use. Toggling blur
+      // or reflection on later may hitch once on first use.
+      if (iosSmooth) {
+        var loadingSmall = document.getElementById('loading-small');
+        if (loadingSmall) loadingSmall.textContent = 'warming up the coast…';
+        // yield so the loading screen actually paints before the
+        // synchronous compile below blocks the main thread
+        await new Promise(function (resolve) {
+          requestAnimationFrame(function () { setTimeout(resolve, 30); });
+        });
+      }
       try {
         if (!softwareGL) {
-        v5SetSurfaces(false);
-        renderer.render(scene, camera);
-        v5SetSurfaces(v5.reflEffective);
-        if (renderPipeline) renderPipeline.render();
-        if (!usingWebGPU) renderer.render(scene, camera);
+          if (iosSmooth) {
+            if (renderPipeline && v5.mbEffective) renderPipeline.render();
+            else renderer.render(scene, camera);
+          } else {
+            v5SetSurfaces(false);
+            renderer.render(scene, camera);
+            v5SetSurfaces(v5.reflEffective);
+            if (renderPipeline) renderPipeline.render();
+            if (!usingWebGPU) renderer.render(scene, camera);
+          }
         }
       } catch (warmErr) { /* first animate frame will surface real errors */ }
 
@@ -4857,17 +4894,41 @@
               (0.85 + Math.sin(elapsed * 0.4) * 0.15) *
               (1 - state.rainAmount * 0.85);
           }
-          // iPhone fps safeguard: check early and often (frame 60,
-          // then every 30) and step quality down (pixel ratio, V5
-          // reflection/blur reduced then paused, petals/shafts,
-          // volumetrics/bloom) instead of letting driving judder.
-          // Badly sagging frame times jump straight to tier 2, which
-          // pauses the motion-blur post pipeline — the big fill win.
-          // One-way only, so it cannot oscillate. A ?quality=
-          // override locks the tier for device testing.
+          // fps safeguard: check early and often (frame 60, then
+          // every 30) instead of letting driving judder. One-way
+          // only, so it cannot oscillate. A ?quality= override
+          // locks the tier for device testing.
+          // iPhone smooth profile already starts at tier 2, so the
+          // safeguard there only steps pixel ratio down
+          // (0.9 -> 0.8 -> 0.75): no applyV4, no surface node swaps,
+          // no mid-drive shader recompiles — those swaps were the
+          // ~5 FPS freeze on Aden's iPhone 13. Only if frame times
+          // still sag badly at the DPR floor does it escalate to
+          // tier 3 (reflection off), accepting one recompile.
+          // Other profiles keep the tier ladder: badly sagging
+          // frame times jump straight to tier 2, which pauses the
+          // motion-blur post pipeline — the big fill win.
           if (qualityOverride === null && frameCount > 60 &&
               frameCount % 30 === 0 && v4.quality < 3) {
-            if (dtSmooth > 0.045 && v4.quality < 2) {
+            if (iosSmooth) {
+              if (dtSmooth > 0.025) {
+                var prNow = renderer.getPixelRatio();
+                if (prNow > 0.751) {
+                  renderer.setPixelRatio(prNow > 0.85 ? 0.8 : 0.75);
+                  animate._badStreak = 0;
+                } else if (dtSmooth > 0.045) {
+                  animate._badStreak = (animate._badStreak || 0) + 1;
+                  if (animate._badStreak >= 2) {
+                    v4.quality = 3;
+                    applyV4();
+                  }
+                } else {
+                  animate._badStreak = 0;
+                }
+              } else {
+                animate._badStreak = 0;
+              }
+            } else if (dtSmooth > 0.045 && v4.quality < 2) {
               v4.quality = 2;
               renderer.setPixelRatio(Math.max(0.75,
                 renderer.getPixelRatio() * 0.85));
@@ -4916,7 +4977,10 @@
               renderer.render(scene, camera);
             }
           }
-          if (firstFrame) {
+          // iPhones keep the loading screen up through the first
+          // frames too, so the half-loaded state never shows; the
+          // fade reveals an already-moving, already-compiled scene
+          if (firstFrame && frameCount >= (iosSmooth ? 12 : 1)) {
             firstFrame = false;
             document.getElementById('loading').classList.add('done');
           }
